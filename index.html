@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Share scheme CGT calculator</title>
+<meta name="description" content="Free UK Capital Gains Tax calculator for employee share scheme sales: Sharesave (SAYE), CSOP, MSOP and unapproved options. Generates SA108 box figures, tax due, reporting test and deadlines. Runs in your browser; nothing is saved.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef1);--mut:light-dark(#4d5a61,#a9b7be);--red:light-dark(#e3120b,#ff4b43);--slate:light-dark(#2e6f8e,#7fb9d6);--pan:light-dark(#e3ecf0,#1a2a33);--rule:light-dark(#c9d5db,#2f414b);--card:light-dark(#f6f9fa,#15232a);--ok:light-dark(#1d6b3a,#6fd39a);--warn:light-dark(#8a4b00,#ffbf66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:12px}
+h3{font-size:22px;margin:28px 0 10px}
+p{margin:0 0 12px}
+a{color:var(--slate)}
+header.band{padding-top:0;border-bottom:1px solid var(--rule)}
+.tab{display:inline-block;background:var(--red);color:#fff;font:700 15px/1 Inter,sans-serif;padding:14px 16px 12px;margin-bottom:22px}
+.lede{font-size:18px;max-width:62ch;margin-top:14px;color:var(--mut)}
+.notice{margin-top:16px;max-width:80ch;border-left:4px solid var(--red);padding:8px 14px;background:var(--card);font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
+@media(min-width:960px){.grid{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}aside .pin{position:sticky;top:16px}}
+fieldset{border:0;border-top:2px solid var(--ink);margin:0 0 28px;padding:14px 0 0}
+legend{font:600 24px/1.1 "Source Serif 4",Georgia,serif;padding:0 10px 0 0}
+.hint{color:var(--mut);font-size:14px;margin:4px 0 12px}
+.f{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px 16px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:500}
+label small{font-weight:400;color:var(--mut);font-size:13px}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:10px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--slate);outline-offset:1px}
+label.chk{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;grid-column:1/-1}
+label.chk input{width:22px;height:22px;min-height:0;margin-top:1px;flex:none;accent-color:var(--red)}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 16px;border-radius:4px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--red);border-color:var(--red);color:#fff;font-size:17px;width:100%}
+button.sm{min-height:36px;padding:6px 12px;font-size:14px;border-color:var(--rule)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ev{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--slate);padding:14px;margin-bottom:14px;border-radius:2px}
+.ev[data-t=sale]{border-left-color:var(--red)}.ev[data-t=giftout],.ev[data-t=giftin]{border-left-color:var(--mut)}
+.ev header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px}
+.ev h4{margin:0;font:600 17px Inter,sans-serif}
+.sub{grid-column:1/-1;font-weight:600;font-size:14px;margin-top:6px;color:var(--slate)}
+.msg{grid-column:1/-1;font-size:14px;color:var(--warn)}
+aside .pin{background:var(--pan);padding:22px}
+.big{font:700 clamp(40px,6vw,58px)/1 "Source Serif 4",Georgia,serif;margin:6px 0 4px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.kv b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip{display:inline-block;font-weight:700;font-size:14px;padding:4px 10px;border-radius:3px;background:var(--red);color:#fff}
+.chip.no{background:var(--ok)}
+.stale{font-size:14px;color:var(--warn);margin-top:8px;min-height:1em}
+#ret{background:var(--bg);border-top:6px solid var(--red)}
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:16px 0 8px}
+.verdict div{padding:16px 16px 16px 0}
+.verdict div+div{border-left:1px solid var(--rule);padding-left:16px}
+.verdict span{display:block;font-size:14px;color:var(--mut)}
+.verdict strong{font:700 clamp(28px,4vw,40px)/1.1 "Source Serif 4",Georgia,serif}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:0 40px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--mut)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+.box td:first-child{font-weight:700;color:var(--red);width:3.5em}
+pre{background:var(--card);border:1px solid var(--rule);padding:12px;white-space:pre-wrap;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}
+ul.w{padding-left:20px}ul.w li{margin-bottom:6px}
+.err{color:var(--red);font-weight:600}
+.bar{height:22px;display:flex;border-radius:2px;overflow:hidden;margin:6px 0 4px;background:var(--rule)}
+.bar i{display:block;height:100%}
+.lg{font-size:13px;color:var(--mut)}
+footer.band{background:var(--pan);font-size:14px;color:var(--mut)}
+footer h2{font-size:24px;color:var(--ink)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.verdict div+div{border-left:0;padding-left:0;border-top:1px solid var(--rule)}}
+@media print{header .notice,main,.noprint,footer .noprint{display:none!important}#ret{border:0}body{background:#fff;color:#000}.band{padding:12px 0}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<span class="tab">CGT</span>
+<h1>Share scheme CGT calculator</h1>
+<p class="lede">For UK employees who sold shares from a Sharesave (SAYE), CSOP, MSOP or unapproved option scheme, for example at Next plc. Enter what happened, press Generate return, and get the SA108 figures, the tax due and your deadlines.</p>
+<p class="notice"><strong>Not tax advice.</strong> A general calculator built from HMRC guidance (HS284, HS287, SA108 notes). Check the result against your own statements, and ask HMRC or an adviser if your case is unusual. Not produced by HMRC or by any employer. Everything runs in your browser: nothing you type is saved or sent anywhere, so it is gone when you close the page.</p>
+</div></header>
+
+<main class="band"><div class="wrap grid">
+<form id="form" autocomplete="off" novalidate>
+<p class="row" style="margin-bottom:18px"><span class="hint" style="margin:0">Filled in with a made-up example.</span><button type="button" class="sm" id="blank">Start blank</button><button type="button" class="sm" id="example">Load example</button></p>
+
+<fieldset><legend>Tax year and income</legend>
+<div class="f">
+<label>Tax year of the sale<select id="year"><option value="2025-26">2025/26 (6 Apr 2025 to 5 Apr 2026)</option><option value="2026-27">2026/27 (6 Apr 2026 to 5 Apr 2027)</option></select></label>
+<label>Total taxable income (£)<small>P60 pay for tax purposes (after salary sacrifice) plus benefits, interest, dividends, rent. Before the personal allowance.</small><input id="income" inputmode="decimal"></label>
+<label>Gross personal pension and Gift Aid (£)<small>Relief-at-source pension and Gift Aid, grossed up. Not salary sacrifice or workplace net pay. Widens your basic rate band.</small><input id="ext" inputmode="decimal"></label>
+<label>Company<small>Used in your computation text</small><input id="company" autocomplete="off"></label>
+<label>Registered for Self Assessment?<select id="sa"><option value="no">No</option><option value="yes">Yes, I file a tax return</option></select></label>
+</div>
+<p class="hint">Capital gains use the UK basic rate band even if you're a Scottish taxpayer.</p>
+</fieldset>
+
+<fieldset><legend>Shares you already held</legend>
+<p class="hint">Only if you held shares in the same company outside an ISA before the first item below (your "section 104 pool"). Leave at 0 if not.</p>
+<div class="f">
+<label>Number of shares<input id="poolShares" inputmode="numeric"></label>
+<label>Their total allowable cost (£)<small>What you paid, plus any amounts taxed as pay, plus fees</small><input id="poolCost" inputmode="decimal"></label>
+</div>
+</fieldset>
+
+<fieldset><legend>Exercises, sales and transfers</legend>
+<p class="hint">Add every exercise, sale and spouse transfer of these shares, including ones up to 30 days after the year ends (they can change the result). Leave out shares bought and sold inside an ISA. Prices are in pounds: 12,800p is £128.00.</p>
+<div id="events"></div>
+<div class="row"><button type="button" class="sm" data-add="exercise">Add exercise</button><button type="button" class="sm" data-add="sale">Add sale</button><button type="button" class="sm" data-add="giftout">Add gift to spouse</button><button type="button" class="sm" data-add="giftin">Add shares from spouse</button><button type="button" class="sm" data-add="buy">Add other purchase</button></div>
+</fieldset>
+
+<fieldset><legend>Other gains and losses this year</legend>
+<p class="hint">Anything else you sold in the same tax year (other shares, funds, crypto, a second home). Work those out separately; they share your £3,000 allowance.</p>
+<div class="f">
+<label>Other gains (£)<input id="oGains" inputmode="decimal"></label>
+<label>Other losses (£)<input id="oLosses" inputmode="decimal"></label>
+<label>Other disposal proceeds (£)<small>For the £50,000 test</small><input id="oProceeds" inputmode="decimal"></label>
+<label>Losses brought forward (£)<small>Unused losses from earlier years</small><input id="oBf" inputmode="decimal"></label>
+<label>Gain already reported in real time (£)<small>If you used the real-time CGT service for some of this year</small><input id="rttGain" inputmode="decimal"></label>
+<label>Tax already paid on it (£)<input id="rttPaid" inputmode="decimal"></label>
+<label class="chk"><input type="checkbox" id="est"> Some figures are estimates or valuations</label>
+</div>
+</fieldset>
+</form>
+
+<aside><div class="pin" aria-live="polite">
+<div style="font-size:15px;font-weight:600" id="pYear">Capital Gains Tax</div>
+<div class="big" id="pDue">£0</div>
+<div id="pSub" class="hint" style="margin-top:0"></div>
+<div id="pRows"></div>
+<p style="margin:14px 0 6px" id="pRep"></p>
+<button type="button" class="pri" id="gen">Generate return</button>
+<div class="stale" id="stale"></div>
+</div></aside>
+</div></main>
+
+<section class="band" id="ret" tabindex="-1"><div class="wrap" id="retBody"></div></section>
+
+<footer class="band"><div class="wrap">
+<h2>What this calculator assumes</h2>
+<p>You're UK resident, the shares are ordinary listed shares of one company, and every option was exercised on or after 31 August 2003. Rates: 18% on gains within your unused basic rate band and 24% above it, with a £3,000 annual exempt amount, for both 2025/26 and 2026/27 (personal allowance £12,570, basic rate band £37,700, both frozen). SAYE and CSOP shares exercised under the scheme rules carry no income tax, so your cost is the option price. Unapproved options are taxed through payroll on the market value minus the option price, and that amount is added to your cost so it's never taxed twice. Disposals are matched with shares bought the same day, then in the next 30 days, then the average cost of your pool. Transfers to a spouse or civil partner are at no gain and no loss.</p>
+<p>Not covered: EMI, SIP and restricted shares, non-residents, business asset disposal relief, shares from before 31 August 2003, and losses set against income. Sources: <a href="https://www.gov.uk/government/publications/employee-share-and-security-schemes-and-capital-gains-tax-hs287-self-assessment-helpsheet">HS287</a>, <a href="https://www.gov.uk/government/publications/shares-and-capital-gains-tax-hs284-self-assessment-helpsheet">HS284</a>, <a href="https://www.gov.uk/government/publications/self-assessment-capital-gains-summary-sa108">SA108 and notes</a>, <a href="https://www.gov.uk/capital-gains-tax/work-out-need-to-pay">GOV.UK: work out if you need to pay</a>, <a href="https://www.gov.uk/report-and-pay-your-capital-gains-tax/if-you-have-other-capital-gains-to-report">real-time CGT service</a>, <a href="https://www.gov.uk/hmrc-internal-manuals/capital-gains-manual/cg56451">CG56451 (SAYE shares into an ISA)</a>. Rules checked December 2026.</p>
+</div></footer>
+<script>
+{
+const YEARS={
+ '2025-26':{label:'2025/26',long:'2025 to 2026',start:'2025-04-06',end:'2026-04-05',aea:3000,pa:12570,brb:37700,lo:.18,hi:.24,rtt:'31 December 2026',rttDate:'2026-12-31',pay:'31 January 2027',payDate:'2027-01-31',reg:'5 October 2026',paper:'31 October 2026',penalty:'1 February 2027',elect:'31 January 2028'},
+ '2026-27':{label:'2026/27',long:'2026 to 2027',start:'2026-04-06',end:'2027-04-05',aea:3000,pa:12570,brb:37700,lo:.18,hi:.24,rtt:'31 December 2027',rttDate:'2027-12-31',pay:'31 January 2028',payDate:'2028-01-31',reg:'5 October 2027',paper:'31 October 2027',penalty:'1 February 2028',elect:'31 January 2029'}
+};
+const ISA_LIMIT=20000;
+const num=v=>{if(v==null)return 0;const n=parseFloat(String(v).replace(/[£,\s]/g,''));return isFinite(n)?n:0};
+const int=v=>Math.max(0,Math.floor(num(v)));
+const blank=v=>v==null||String(v).trim()==='';
+const okDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'');
+const dayDiff=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+const addDays=(a,n)=>new Date(Date.parse(a)+n*864e5).toISOString().slice(0,10);
+const addYears=(a,n)=>(+a.slice(0,4)+n)+a.slice(4);
+const SCHEME={saye:'Sharesave (SAYE)',csop:'CSOP',unapproved:'Unapproved options',msop:'MSOP (CSOP + unapproved)'};
+
+function compute(inp){
+  const Y=YEARS[inp.year]||YEARS['2025-26'];
+  const W=[],E=[],acq=[],dis=[],exInfo=[],isaChecks=[];
+  (inp.events||[]).forEach((e,i)=>{
+    const tag=(e.desc&&e.desc.trim())||('Item '+(i+1));
+    if(!okDate(e.date)){E.push(tag+': enter a date.');return}
+    if(e.type==='exercise'){
+      const P=num(e.price),MV=num(e.mv),F=num(e.fees),ov=blank(e.taxed)?null:num(e.taxed);
+      const early=okDate(e.grant)&&addYears(e.grant,3)>e.date;
+      if(!okDate(e.grant))W.push(tag+': add the grant date so the 3-year test can be checked.');
+      if(okDate(e.grant)&&e.grant>e.date)E.push(tag+': the grant date is after the exercise date.');
+      const info={i,tag,date:e.date,scheme:e.scheme,it:0,lines:[]};
+      const push=(n,cost,kind,label)=>{if(n>0)acq.push({date:e.date,shares:n,cost,kind,label:tag+' ('+label+')',ev:i})};
+      if(e.scheme==='saye'){
+        const N=int(e.shares),isa=Math.min(int(e.isa),N),n=N-isa,it=e.sayeTaxed?num(e.sayeTaxedAmt):0;
+        if(int(e.isa)>N)E.push(tag+': more shares moved to the ISA than were exercised.');
+        info.it=it;
+        push(n,n*P+(N?(it+F)*n/N:0),e.sayeTaxed?'other':'approved','SAYE');
+        info.lines.push(N+' shares at £'+fmt2(P)+(isa?(', '+isa+' moved to an ISA, '+n+' kept outside'):''));
+        if(isa>0){
+          const c={tag,isa,date:e.isaDate,mv:num(e.isaMv),prior:num(e.isaPrior),ok:true,msgs:[]};
+          c.value=isa*c.mv;c.room=Math.max(0,ISA_LIMIT-c.prior);
+          if(!okDate(e.isaDate)){c.ok=false;c.msgs.push('Add the date the shares went into the ISA.')}
+          else{const d=dayDiff(e.date,e.isaDate);c.days=d;
+            if(d<0){c.ok=false;c.msgs.push('The ISA transfer date is before the exercise date.')}
+            else if(d>90){c.ok=false;c.msgs.push('The transfer was '+d+' days after exercise. SAYE shares can only go straight into an ISA within 90 days, so these shares may not be in the ISA tax free.')}}
+          if(!c.mv){c.ok=false;c.msgs.push('Add the market value per share on the transfer date: that is what counts against the £20,000 limit.')}
+          else if(c.value>c.room+0.005){c.ok=false;c.fit=Math.floor(c.room/c.mv);
+            c.msgs.push('£'+fmt2(c.value)+' went in but only £'+fmt2(c.room)+' of ISA allowance was left, so at most '+c.fit+' shares fit. The other '+(isa-c.fit)+' shares cannot be in the ISA tax free: reduce the ISA shares to '+c.fit+' so the rest are treated as held outside.')}
+          isaChecks.push(c);if(!c.ok)c.msgs.forEach(m=>W.push(tag+' ISA: '+m));
+        }
+      }else if(e.scheme==='csop'){
+        const N=int(e.shares),taxed=early&&!e.exempt;
+        let it=0;if(taxed){it=ov!=null?ov:Math.max(0,MV-P)*N;if(ov==null&&!MV)W.push(tag+': exercised within 3 years of grant, so income tax is normally due. Add the market value at exercise (or the amount taxed through payroll).');}
+        if(early&&!e.exempt)W.push(tag+': exercised less than 3 years after grant. Treated as taxed through payroll unless you tick the good leaver / takeover box.');
+        info.it=it;push(N,N*P+it+F,taxed?'other':'approved','CSOP');
+        info.lines.push(N+' CSOP shares at £'+fmt2(P)+(taxed?', income tax charged on £'+fmt2(it):', no income tax'));
+      }else if(e.scheme==='unapproved'){
+        const N=int(e.shares);if(ov==null&&!MV)W.push(tag+': add the market value at exercise (or the amount taxed through payroll).');
+        const it=ov!=null?ov:Math.max(0,MV-P)*N;info.it=it;push(N,N*P+it+F,'other','unapproved');
+        info.lines.push(N+' unapproved shares at £'+fmt2(P));
+      }else if(e.scheme==='msop'){
+        const Nc=int(e.sharesC),Nu=int(e.sharesU),T=Nc+Nu,taxedC=early&&!e.exempt;
+        if((Nu||taxedC)&&ov==null&&!MV)W.push(tag+': add the market value at exercise (or the amount taxed through payroll).');
+        if(taxedC)W.push(tag+': exercised less than 3 years after grant, so the CSOP part is treated as taxed through payroll unless you tick the good leaver / takeover box.');
+        const itC=taxedC?Math.max(0,MV-P)*Nc:0,itU=ov!=null?ov:Math.max(0,MV-P)*Nu;
+        info.it=itC+itU;
+        push(Nc,Nc*P+itC+(T?F*Nc/T:0),taxedC?'other':'approved','CSOP part');
+        push(Nu,Nu*P+itU+(T?F*Nu/T:0),'other','unapproved part');
+        info.lines.push(Nc+' CSOP shares'+(taxedC?' (taxed)':' (no income tax)')+' and '+Nu+' unapproved shares at £'+fmt2(P));
+      }
+      info.mv=MV;info.price=P;info.grant=e.grant;info.fees=F;info.election=!!e.election;info.early=early;
+      exInfo.push(info);
+    }else if(e.type==='sale'){
+      const n=int(e.shares);if(!n){E.push(tag+': enter the number of shares sold.');return}
+      dis.push({date:e.date,shares:n,proceeds:n*num(e.price),fees:num(e.fees),kind:'sale',ev:i,tag,price:num(e.price)});
+    }else if(e.type==='giftout'){
+      const n=int(e.shares);if(!n){E.push(tag+': enter the number of shares given.');return}
+      dis.push({date:e.date,shares:n,proceeds:0,fees:0,kind:'spouse',ev:i,tag});
+    }else if(e.type==='giftin'||e.type==='buy'){
+      const n=int(e.shares);if(!n){E.push(tag+': enter the number of shares.');return}
+      acq.push({date:e.date,shares:n,cost:num(e.cost),kind:'other',label:tag+(e.type==='giftin'?' (from spouse)':' (purchase)'),ev:i});
+    }
+  });
+
+  // group acquisitions by day
+  const elect={};exInfo.forEach(x=>{if(x.election)elect[x.date]=true});
+  const A={};acq.forEach(a=>{const d=A[a.date]||(A[a.date]={date:a.date,lots:[]});d.lots.push(a)});
+  Object.values(A).forEach(d=>{
+    const mk=(lots,name)=>({name,shares:lots.reduce((s,l)=>s+l.shares,0),cost:lots.reduce((s,l)=>s+l.cost,0)});
+    if(elect[d.date]){d.election=true;d.groups=[mk(d.lots.filter(l=>l.kind==='other'),'other shares'),mk(d.lots.filter(l=>l.kind==='approved'),'tax-advantaged shares')].filter(g=>g.shares>0)}
+    else d.groups=[mk(d.lots,'shares')];
+    d.groups.forEach(g=>{g.rem=g.shares;g.remCost=g.cost});
+  });
+  const D={};dis.forEach(x=>{const d=D[x.date]||(D[x.date]={date:x.date,items:[],shares:0,parts:[]});d.items.push(x);d.shares+=x.shares});
+  Object.values(D).forEach(d=>d.rem=d.shares);
+  const take=(g,n)=>{const m=Math.min(n,g.rem),c=g.rem?g.remCost*m/g.rem:0;g.rem-=m;g.remCost-=c;return[m,c]};
+  const dDates=Object.keys(D).sort(),aDates=Object.keys(A).sort();
+  // same day
+  dDates.forEach(dt=>{const d=D[dt],a=A[dt];if(!a)return;
+    a.groups.forEach(g=>{if(d.rem<=0)return;const[m,c]=take(g,d.rem);if(m>0){d.rem-=m;d.parts.push({rule:'Same day',date:dt,shares:m,cost:c,group:a.election?g.name:''})}})});
+  // 30 days
+  dDates.forEach(dt=>{const d=D[dt];if(d.rem<=0)return;const lim=addDays(dt,30);
+    aDates.filter(x=>x>dt&&x<=lim).forEach(ad=>{A[ad].groups.forEach(g=>{if(d.rem<=0)return;const[m,c]=take(g,d.rem);if(m>0){d.rem-=m;d.parts.push({rule:'30-day rule',date:ad,shares:m,cost:c,group:A[ad].election?g.name:''})}})})});
+  // pool
+  const pool={shares:int(inp.pool&&inp.pool.shares),cost:num(inp.pool&&inp.pool.cost)};
+  let snap=null,electLeft=false;
+  const all=[...new Set([...dDates,...aDates])].sort();
+  const takeSnap=()=>({shares:pool.shares,cost:pool.cost});
+  for(const dt of all){
+    if(!snap&&dt>Y.end)snap=takeSnap();
+    const d=D[dt];
+    if(d&&d.rem>0){
+      if(pool.shares+1e-9<d.rem){E.push('On '+dt+' you disposed of '+d.shares+' shares but only '+(d.shares-d.rem+pool.shares)+' can be matched. Add the exercise or purchase they came from, or the shares you held at the start.');d.short=true;
+        if(pool.shares>0){const c=pool.cost;d.parts.push({rule:'Pool',shares:pool.shares,cost:c,avg:c/pool.shares});d.rem-=pool.shares;pool.shares=0;pool.cost=0}}
+      else{const c=pool.cost*d.rem/pool.shares;d.parts.push({rule:'Pool',shares:d.rem,cost:c,avg:pool.cost/pool.shares});pool.shares-=d.rem;pool.cost-=c;d.rem=0;if(pool.shares<1e-9){pool.shares=0;pool.cost=0}}
+    }
+    const a=A[dt];if(a)a.groups.forEach(g=>{if(g.rem>0){pool.shares+=g.rem;pool.cost+=g.remCost;if(a.election)electLeft=true}g.rem=0;g.remCost=0});
+  }
+  if(!snap)snap=takeSnap();
+  if(electLeft)W.push('You made a same-day election and kept some of that day\'s shares. The election also governs later sales of them; this calculator puts them into your pool, so check later sales against HS287.');
+
+  // results per disposal
+  const sales=[],gifts=[];
+  dDates.forEach(dt=>{const d=D[dt],tot=d.parts.reduce((s,p)=>s+p.cost,0);
+    d.items.forEach(it=>{const cost=d.shares?tot*it.shares/d.shares:0;const inYear=dt>=Y.start&&dt<=Y.end;
+      const parts=d.parts.map(p=>({...p,shares:p.shares*it.shares/d.shares,cost:p.cost*it.shares/d.shares}));
+      if(it.kind==='sale'){const allow=cost+it.fees;sales.push({...it,cost,allow,gain:it.proceeds-allow,parts,inYear})}
+      else gifts.push({...it,cost,parts,inYear})})});
+  const ys=sales.filter(s=>s.inYear),yg=gifts.filter(g=>g.inYear);
+  const out=sales.filter(s=>!s.inYear).length+gifts.filter(g=>!g.inYear).length;
+  if(out)W.push(out+' disposal'+(out>1?'s are':' is')+' outside '+Y.label+' (6 April to 5 April). '+(out>1?'They are':'It is')+' used for matching but not in this year\'s figures.');
+
+  const sh={n:new Set(ys.map(s=>s.date)).size,proceeds:ys.reduce((s,x)=>s+x.proceeds,0),costs:ys.reduce((s,x)=>s+x.allow,0),gains:ys.filter(x=>x.gain>0).reduce((s,x)=>s+x.gain,0),losses:ys.filter(x=>x.gain<0).reduce((s,x)=>s-x.gain,0)};
+  const o={gains:num(inp.other&&inp.other.gains),losses:num(inp.other&&inp.other.losses),proceeds:num(inp.other&&inp.other.proceeds),bf:num(inp.other&&inp.other.bf)};
+  const gross=sh.gains+o.gains,inLoss=sh.losses+o.losses,net=gross-inLoss;
+  const bfUsed=Math.min(o.bf,Math.max(0,net-Y.aea));
+  const afterLoss=net-bfUsed,aeaUsed=Math.min(Y.aea,Math.max(0,afterLoss)),taxable=Math.max(0,afterLoss-Y.aea);
+  const lossCF=(net<0?-net:0)+o.bf-bfUsed;
+  const income=num(inp.income),ext=num(inp.ext);
+  const ani=Math.max(0,income-ext),pa=Math.max(0,Y.pa-Math.max(0,(ani-100000)/2));
+  const ti=Math.max(0,income-pa),band=Y.brb+ext,unused=Math.max(0,band-ti);
+  const at18=Math.min(taxable,unused),at24=taxable-at18;
+  const cgt=Math.floor((at18*Y.lo+at24*Y.hi)*100+1e-6)/100;
+  const rttPaid=num(inp.rtt&&inp.rtt.paid),rttGain=num(inp.rtt&&inp.rtt.gain);
+  const due=Math.round((cgt-rttPaid)*100)/100;
+  const proceedsAll=sh.proceeds+o.proceeds;
+  const sa=inp.sa==='yes';
+  const reasons=[];
+  if(taxable>0)reasons.push({must:true,t:'Your gains after losses are £'+fmt0(afterLoss)+', above the £'+fmt0(Y.aea)+' annual exempt amount, so tax is due and you must report it.'});
+  if(proceedsAll>50000)reasons.push({must:sa,t:'Total disposal proceeds are £'+fmt0(proceedsAll)+', over £50,000. '+(sa?'You\'re in Self Assessment, so the capital gains pages must go on your return even if no tax is due.':'If you are, or become, registered for Self Assessment you must include them on your return.')});
+  if(gross>Y.aea&&taxable===0)reasons.push({must:sa,t:'Your gains before losses (£'+fmt0(gross)+') are above £'+fmt0(Y.aea)+'. '+(sa?'Self Assessment filers should complete the capital gains pages to claim the losses that bring the tax to nil.':'No tax is due after losses.')});
+  if(inLoss>0)reasons.push({must:false,t:'You made losses of £'+fmt0(inLoss)+'. Report them (within 4 years of the end of the tax year) so any unused part can be carried forward.'});
+  const must=reasons.some(r=>r.must);
+  const itTotal=exInfo.filter(x=>x.date>=Y.start&&x.date<=Y.end).reduce((s,x)=>s+x.it,0);
+  const electUsed=exInfo.some(x=>x.election&&D[x.date]&&x.date>=Y.start&&x.date<=Y.end);
+  return {Y,W,E,sales,gifts,ys,yg,exInfo,isaChecks,sh,o,gross,inLoss,net,bfUsed,afterLoss,aeaUsed,taxable,lossCF,income,ext,pa,ti,band,unused,at18,at24,cgt,rttPaid,rttGain,due,proceedsAll,sa,reasons,must,itTotal,electUsed,snap};
+}
+function fmt0(x){return Math.round(x).toLocaleString('en-GB')}
+function fmt2(x){return (Math.round(x*100)/100).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2})}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const M=x=>(x<0?'−£':'£')+fmt2(Math.abs(x));
+const M0=x=>(x<0?'−£':'£')+fmt0(Math.abs(x));
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fd=d=>okDate(d)?(+d.slice(8))+' '+MON[+d.slice(5,7)-1]+' '+d.slice(0,4):'?';
+const sh=n=>{const r=Math.round(n*1000)/1000;return r.toLocaleString('en-GB')};
+const todayYmd=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+let uid=0;
+const EXAMPLE=()=>({year:'2025-26',company:'Next plc',income:'62000',ext:'0',sa:'no',pool:{shares:'0',cost:'0'},other:{gains:'',losses:'',proceeds:'',bf:''},rtt:{gain:'',paid:''},est:false,events:[
+ {id:++uid,type:'exercise',scheme:'msop',desc:'2022 MSOP grant',grant:'2022-05-16',date:'2025-06-16',sharesC:'300',sharesU:'60',price:'60.00',mv:'126.00',taxed:'',fees:'25'},
+ {id:++uid,type:'sale',desc:'MSOP shares sold',date:'2025-06-16',shares:'360',price:'125.80',fees:'30'},
+ {id:++uid,type:'exercise',scheme:'saye',desc:'2022 Sharesave',grant:'2022-10-03',date:'2025-12-01',shares:'200',price:'40.00',fees:'0',isa:'130',isaDate:'2026-01-15',isaMv:'135.00',isaPrior:'2000'},
+ {id:++uid,type:'sale',desc:'Sharesave shares sold',date:'2026-01-20',shares:'40',price:'137.50',fees:'12.50'},
+ {id:++uid,type:'giftout',desc:'Given to spouse',date:'2026-02-02',shares:'30'}]});
+const BLANK=()=>({year:'2025-26',company:'',income:'',ext:'',sa:'no',pool:{shares:'',cost:''},other:{gains:'',losses:'',proceeds:'',bf:''},rtt:{gain:'',paid:''},est:false,events:[{id:++uid,type:'exercise',scheme:'saye',desc:'',grant:'',date:'',shares:'',price:'',fees:''},{id:++uid,type:'sale',desc:'',date:'',shares:'',price:'',fees:''}]});
+let S=EXAMPLE(),lastGen='';
+const TOP={year:['year'],company:['company'],income:['income'],ext:['ext'],sa:['sa'],poolShares:['pool','shares'],poolCost:['pool','cost'],oGains:['other','gains'],oLosses:['other','losses'],oProceeds:['other','proceeds'],oBf:['other','bf'],rttGain:['rtt','gain'],rttPaid:['rtt','paid']};
+const TITLES={exercise:'Option exercise',sale:'Sale',giftout:'Gift to spouse or civil partner',giftin:'Shares received from spouse or civil partner',buy:'Other purchase'};
+function fld(e,k,label,hint,type){const v=e[k]??'';const id='e'+e.id+'_'+k;
+  return '<label for="'+id+'">'+label+(hint?'<small>'+hint+'</small>':'')+'<input id="'+id+'" data-e="'+e.id+'" data-k="'+k+'" '+(type==='date'?'type="date"':'inputmode="'+(type||'decimal')+'"')+' value="'+esc(v)+'"></label>'}
+function chk(e,k,label){const id='e'+e.id+'_'+k;return '<label class="chk" for="'+id+'"><input type="checkbox" id="'+id+'" data-e="'+e.id+'" data-k="'+k+'" data-re="1"'+(e[k]?' checked':'')+'><span>'+label+'</span></label>'}
+function card(e){
+  let h='<div class="ev" data-t="'+e.type+'" id="ev'+e.id+'"><header><h4>'+TITLES[e.type]+'</h4><div class="row"><button type="button" class="sm" data-dup="'+e.id+'">Duplicate</button><button type="button" class="sm" data-del="'+e.id+'">Remove</button></div></header><div class="f">';
+  h+=fld(e,'desc','Description','Optional, for your notes','text');
+  if(e.type==='exercise'){
+    const id='e'+e.id+'_scheme';
+    h+='<label for="'+id+'">Scheme<select id="'+id+'" data-e="'+e.id+'" data-k="scheme" data-re="1">'+Object.entries(SCHEME).map(([k,v])=>'<option value="'+k+'"'+(e.scheme===k?' selected':'')+'>'+v+'</option>').join('')+'</select></label>';
+    h+=fld(e,'grant','Grant date','','date')+fld(e,'date','Exercise date','','date');
+    if(e.scheme==='msop')h+=fld(e,'sharesC','CSOP (tax-advantaged) shares','','numeric')+fld(e,'sharesU','Unapproved shares','','numeric');
+    else h+=fld(e,'shares','Shares acquired','','numeric');
+    h+=fld(e,'price','Option price per share (£)');
+    const early=okDate(e.grant)&&okDate(e.date)&&addYears(e.grant,3)>e.date;
+    if(e.scheme==='unapproved'||e.scheme==='msop'||(e.scheme==='csop'&&early&&!e.exempt))h+=fld(e,'mv','Market value per share at exercise (£)','From the exercise statement or payslip');
+    if(e.scheme==='unapproved'||e.scheme==='msop'){
+      const P=num(e.price),MV=num(e.mv),N=e.scheme==='msop'?int(e.sharesU):int(e.shares);
+      h+=fld(e,'taxed','Amount taxed as pay (£)','Leave blank to use '+M(Math.max(0,MV-P)*N)+' (market value minus option price'+(e.scheme==='msop'?', unapproved shares only':'')+'). Check your payslip.');
+    }
+    h+=fld(e,'fees','Exercise fees (£)','Dealing or exercise charges on buying');
+    if((e.scheme==='csop'||e.scheme==='msop')&&early)h+=chk(e,'exempt','Exercised early but with no income tax (good leaver, for example redundancy, injury, retirement, or a takeover, under the scheme rules)');
+    if(e.scheme==='saye'){
+      h+='<div class="sub">Moved straight into an ISA</div>'+fld(e,'isa','Shares moved into an ISA','Within 90 days of exercise','numeric')+fld(e,'isaDate','Date moved into the ISA','','date')+fld(e,'isaMv','Market value per share that day (£)','Counts against the £20,000 limit')+fld(e,'isaPrior','Other ISA money paid in that ISA year (£)','Before this transfer, all ISAs');
+      h+=chk(e,'sayeTaxed','Income tax was charged on this exercise (rare, for example an early exercise on a takeover)');
+      if(e.sayeTaxed)h+=fld(e,'sayeTaxedAmt','Amount charged to income tax (£)','The taxable amount, not the tax');
+    }
+    h+=chk(e,'election','Make a same-day election (TCGA 1992 s105A): treat unapproved and other shares bought this day as sold first');
+  }else if(e.type==='sale'){
+    h+=fld(e,'date','Sale date','','date')+fld(e,'shares','Shares sold','','numeric')+fld(e,'price','Sale price per share (£)')+fld(e,'fees','Dealing fees (£)');
+  }else if(e.type==='giftout'){
+    h+=fld(e,'date','Transfer date','','date')+fld(e,'shares','Shares given','','numeric');
+    h+='<p class="msg" style="color:var(--mut)">No gain and no loss. Your spouse takes over your cost, shown in the return.</p>';
+  }else{
+    h+=fld(e,'date',e.type==='buy'?'Purchase date':'Transfer date','','date')+fld(e,'shares','Shares','','numeric')+fld(e,'cost',e.type==='buy'?'Total cost including fees (£)':'Their allowable cost passed to you (£)',e.type==='buy'?'':'Their option price and any amount taxed as pay');
+  }
+  return h+'</div></div>';
+}
+function drawEvents(){$('events').innerHTML=S.events.map(card).join('')}
+function fillTop(){for(const[id,p]of Object.entries(TOP)){$(id).value=p.length===1?S[p[0]]:S[p[0]][p[1]]}$('est').checked=!!S.est}
+function inputObj(){return{...S}}
+function panel(){
+  const r=compute(S),Y=r.Y;
+  $('pYear').textContent='Capital Gains Tax for '+Y.label;
+  $('pDue').textContent=M(Math.max(0,r.due));
+  $('pSub').textContent=r.taxable>0?'On a taxable gain of '+M0(r.taxable)+' after the £3,000 allowance'+(r.rttPaid?', less '+M(r.rttPaid)+' already paid':''):'Nothing to pay on these figures';
+  const rows=[['Share sale proceeds',M(r.sh.proceeds)],['Allowable costs',M(r.sh.costs)],['Net gain on shares',M(r.sh.gains-r.sh.losses)],['Taxed at 18%',M0(r.at18)],['Taxed at 24%',M0(r.at24)]];
+  $('pRows').innerHTML=rows.map(x=>'<div class="kv"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('');
+  const rep=r.must?'<span class="chip">You must report</span>':'<span class="chip no">No report needed</span>';
+  $('pRep').innerHTML=rep+' <span class="hint">'+(r.must?(r.sa?'Self Assessment by '+Y.pay:'Real-time service by '+Y.rtt+', pay by '+Y.pay):'on these figures')+'</span>'+(r.E.length?'<br><span class="err">'+r.E.length+' problem'+(r.E.length>1?'s':'')+' to fix: see the return</span>':'');
+  $('stale').textContent=lastGen&&lastGen!==JSON.stringify(S)?'Your inputs have changed. Press Generate return to update it.':'';
+  return r;
+}
+function bar(r){const a=r.aeaUsed,b=r.at18,c=r.at24,t=a+b+c||1,w=x=>(x/t*100).toFixed(2)+'%';
+  return '<div class="bar" role="img" aria-label="Gain split: '+M0(a)+' exempt, '+M0(b)+' at 18%, '+M0(c)+' at 24%"><i style="width:'+w(a)+';background:var(--ok)"></i><i style="width:'+w(b)+';background:var(--slate)"></i><i style="width:'+w(c)+';background:var(--red)"></i></div><div class="lg">Green: exempt '+M0(a)+' · Blue: 18% on '+M0(b)+' · Red: 24% on '+M0(c)+'</div>'}
+function matchTxt(p){return p.map(x=>sh(x.shares)+' × '+x.rule.toLowerCase()+(x.rule==='30-day rule'?' ('+fd(x.date)+')':'')+(x.group?' ['+x.group+']':'')+(x.rule==='Pool'?' at '+M(x.avg)+' avg':'')+': '+M(x.cost)).join('; ')}
+function box54(r){
+  const Y=r.Y,co=S.company||'the company',L=['Computation of gains on listed shares in '+co+', tax year '+Y.label+'. Employee share scheme shares.'];
+  const T=[];
+  r.exInfo.filter(x=>x.date<=addDays(Y.end,30)).forEach(x=>{
+    let t=fd(x.date)+': exercised '+(x.tag)+', '+SCHEME[x.scheme]+(okDate(x.grant)?', granted '+fd(x.grant):'')+'. '+x.lines.join('. ')+'.';
+    if((x.scheme==='csop'||x.scheme==='msop')&&!x.early)t+=' CSOP options exercised more than 3 years after grant, no income tax charge.';
+    if(x.it)t+=(x.mv?' Market value at exercise £'+fmt2(x.mv)+';':'')+' £'+fmt2(x.it)+' taxed as employment income through PAYE and included in cost.';
+    if(x.fees)t+=' Exercise fees £'+fmt2(x.fees)+'.';
+    if(x.election)t+=' Same day acquisition election (TCGA 1992 s105A) made for shares acquired on this date.';
+    T.push([x.date,0,t])});
+  r.ys.forEach(s=>T.push([s.date,1,fd(s.date)+': sold '+sh(s.shares)+' shares at £'+fmt2(s.price)+', proceeds £'+fmt2(s.proceeds)+', fees £'+fmt2(s.fees)+', allowable cost £'+fmt2(s.allow)+' ('+matchTxt(s.parts)+'), '+(s.gain>=0?'gain':'loss')+' £'+fmt2(Math.abs(s.gain))+'.']));
+  r.yg.forEach(g=>T.push([g.date,1,fd(g.date)+': '+sh(g.shares)+' shares transferred to spouse/civil partner at no gain/no loss, cost £'+fmt2(g.cost)+'.']));
+  r.isaChecks.forEach(c=>T.push([c.date||'',2,(okDate(c.date)?fd(c.date)+': ':'')+c.isa+' SAYE shares from '+c.tag+' transferred to a stocks and shares ISA within 90 days of exercise (value £'+fmt2(c.value)+'); not chargeable and excluded.']));
+  T.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:a[1]-b[1]).forEach(x=>L.push(x[2]));
+  return L.join('\n');
+}
+function summaryText(r){
+  const Y=r.Y,L=['Capital Gains Tax summary '+Y.label+' (made with an unofficial calculator, not tax advice)','','CGT due: '+M(Math.max(0,r.due)),'Report needed: '+(r.must?'yes':'no'),''];
+  L.push('SA108 listed shares: box 23 '+r.sh.n+', box 24 £'+fmt0(Math.floor(r.sh.proceeds))+', box 25 £'+fmt0(Math.ceil(r.sh.costs))+', box 26 £'+fmt0(Math.floor(r.sh.gains))+', box 27 £'+fmt0(Math.ceil(r.sh.losses))+(r.electUsed?', box 28 ESH':''));
+  if(r.bfUsed)L.push('Box 45 losses brought forward used: £'+fmt0(r.bfUsed));
+  if(r.lossCF)L.push('Losses to carry forward: £'+fmt0(r.lossCF));
+  L.push('','Gains '+M(r.gross)+', losses '+M(r.inLoss)+', annual exempt amount '+M(r.aeaUsed)+', taxable '+M(r.taxable)+' ('+M(r.at18)+' at 18%, '+M(r.at24)+' at 24%)','',box54(r));
+  return L.join('\n');
+}
+function deadlines(r){
+  const Y=r.Y,t=todayYmd(),left=d=>{const n=dayDiff(t,d);return n>=0?' ('+n+' day'+(n===1?'':'s')+' left)':' (passed)'};
+  let route;
+  if(!r.must)route='<p>On these figures you have nothing to report. Keep your workings and statements for at least 22 months after the end of the tax year (longer if you file late).'+(r.inLoss?' You can still report your losses to carry them forward.':'')+'</p>';
+  else if(r.sa)route='<p><strong>Use your Self Assessment return.</strong> File online and pay by <strong>'+Y.pay+'</strong>'+left(Y.payDate)+'. Fill in the capital gains summary with the boxes above, attach your computation (or paste the box 54 text), and check HMRC\'s calculation matches.</p>';
+  else if(t<=Y.rttDate)route='<p><strong>Use the real-time Capital Gains Tax service</strong> unless you already file Self Assessment. Report by <strong>'+Y.rtt+'</strong>'+left(Y.rttDate)+' and pay by <strong>'+Y.pay+'</strong> using the payment reference starting X that HMRC sends you. Keep the RTT reference to correct the report later.</p>';
+  else route='<p><strong>The real-time service deadline ('+Y.rtt+') has passed, so use Self Assessment.</strong> Register straight away if you aren\'t registered (the deadline was '+Y.reg+'); your UTR arrives by post in about 10 working days. If you file and pay by '+Y.pay+left(Y.payDate)+' there is normally no penalty for registering late, because no tax ended up late.</p>';
+  const rows=[[Y.reg,'Register for Self Assessment if you need a return and aren\'t registered'],[Y.paper,'Paper Self Assessment return deadline'],[Y.rtt,'Last day to report '+Y.label+' gains on the real-time CGT service'],[Y.pay,'Online Self Assessment deadline, and payment deadline for either route'],[Y.penalty,'£100 late filing penalty if a required return isn\'t filed; interest on unpaid tax']];
+  return route+'<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>What</th></tr></thead><tbody>'+rows.map(x=>'<tr><td style="white-space:nowrap">'+x[0]+'</td><td>'+x[1]+'</td></tr>').join('')+'</tbody></table></div>';
+}
+function renderReturn(){
+  const r=panel(),Y=r.Y;R=r;lastGen=JSON.stringify(S);$('stale').textContent='';
+  let h='<h2>Your '+Y.label+' capital gains return</h2><div class="row noprint"><button type="button" class="sm" id="copySum">Copy summary</button><button type="button" class="sm" id="printSum">Print or save as PDF</button><button type="button" class="sm" id="dlSum">Download summary file</button><span class="hint" id="copyMsg" style="margin:0"></span></div>';
+  if(r.E.length)h+='<h3 class="err">Fix these first</h3><ul class="w">'+r.E.map(x=>'<li class="err">'+esc(x)+'</li>').join('')+'</ul>';
+  const route=!r.must?'Nothing to report':r.sa?'Self Assessment by '+Y.pay:(todayYmd()<=Y.rttDate?'Real-time service by '+Y.rtt:'Self Assessment by '+Y.pay);
+  h+='<div class="verdict"><div><span>Capital Gains Tax to pay</span><strong>'+M(Math.max(0,r.due))+'</strong></div><div><span>Do you need to report?</span><strong>'+(r.must?'Yes':'No')+'</strong></div><div><span>Deadline</span><strong style="font-size:clamp(20px,2.4vw,26px)">'+route+'</strong></div></div>';
+  if(r.reasons.length)h+='<ul class="w">'+r.reasons.map(x=>'<li>'+esc(x.t)+'</li>').join('')+'</ul>';
+  // sales
+  h+='<h3>Each sale</h3>';
+  if(!r.ys.length)h+='<p>No sales in '+Y.label+'.</p>';
+  else h+='<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th class="n">Shares</th><th class="n">Proceeds</th><th class="n">Allowable cost</th><th class="n">Gain or loss</th><th>How the shares were matched</th></tr></thead><tbody>'+r.ys.map(s=>'<tr><td>'+fd(s.date)+'<br><span class="lg">'+esc(s.tag)+'</span></td><td class="n">'+sh(s.shares)+'</td><td class="n">'+M(s.proceeds)+'</td><td class="n">'+M(s.allow)+'</td><td class="n">'+M(s.gain)+'</td><td class="lg">'+esc(matchTxt(s.parts))+(s.fees?'; plus fees '+M(s.fees):'')+'</td></tr>').join('')+'<tr class="tot"><td>Total</td><td class="n"></td><td class="n">'+M(r.sh.proceeds)+'</td><td class="n">'+M(r.sh.costs)+'</td><td class="n">'+M(r.sh.gains-r.sh.losses)+'</td><td></td></tr></tbody></table></div><p class="lg">Sales of the same shares on the same day count as one disposal. Cost = option price, plus any amount taxed as pay, plus fees.</p>';
+  // tax calc
+  const tc=[['Gains on these shares',r.sh.gains],['Other gains',r.o.gains],['Losses in the year',-r.inLoss],['Losses brought forward used',-r.bfUsed],['Annual exempt amount',-r.aeaUsed]];
+  h+='<div class="cols"><div><h3>Tax calculation</h3><table><tbody>'+tc.filter((x,i)=>x[1]||i===0||i===4).map(x=>'<tr><td>'+x[0]+'</td><td class="n">'+M(x[1])+'</td></tr>').join('')+'<tr class="tot"><td>Taxable gain</td><td class="n">'+M(r.taxable)+'</td></tr><tr><td>'+M(r.at18)+' at 18%</td><td class="n">'+M(r.at18*.18)+'</td></tr><tr><td>'+M(r.at24)+' at 24%</td><td class="n">'+M(r.at24*.24)+'</td></tr>'+(r.rttPaid?'<tr><td>Already paid in real time</td><td class="n">'+M(-r.rttPaid)+'</td></tr>':'')+'<tr class="tot"><td>Capital Gains Tax due</td><td class="n">'+M(r.due)+'</td></tr></tbody></table></div>';
+  h+='<div><h3>Which rate applies</h3>'+bar(r)+'<p style="margin-top:12px">Taxable income '+M0(r.income)+' less personal allowance '+M0(r.pa)+' leaves '+M0(r.ti)+'. Your basic rate band is '+M0(r.band)+(r.ext?' (widened by '+M0(r.ext)+' of pension and Gift Aid)':'')+', so '+M0(r.unused)+' of it is unused and taxed at 18%; the rest of the gain is at 24%.</p>'+(r.lossCF?'<p><strong>Losses to carry forward: '+M(r.lossCF)+'.</strong></p>':'')+'</div></div>';
+  // SA108
+  const B=[['23','Number of disposals',r.sh.n],['24','Disposal proceeds','£'+fmt0(Math.floor(r.sh.proceeds))],['25','Allowable costs (including purchase price)','£'+fmt0(Math.ceil(r.sh.costs))],['26','Gains in the year, before losses','£'+fmt0(Math.floor(r.sh.gains))],['27','Losses in the year','£'+fmt0(Math.ceil(r.sh.losses))],['28','Claim or election code',r.electUsed?'ESH':'blank']];
+  if(r.rttGain||r.rttPaid)B.push(['29','Gains reported on the real-time service','£'+fmt0(r.rttGain)],['30','Tax on box 29 already paid',M(r.rttPaid)]);
+  if(r.bfUsed)B.push(['45','Losses brought forward and used in-year','£'+fmt0(r.bfUsed)]);
+  if(r.lossCF&&r.inLoss)B.push(['47','Losses available to be carried forward','£'+fmt0(r.lossCF)]);
+  if(S.est)B.push(['53','Computations include estimates or valuations','X']);
+  B.push(['54','Any other information','see the text below']);
+  h+='<h3>SA108 capital gains summary: listed shares</h3><div class="scroll"><table class="box"><thead><tr><th>Box</th><th>What it asks</th><th class="n">Enter</th></tr></thead><tbody>'+B.map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td><td class="n">'+x[2]+'</td></tr>').join('')+'</tbody></table></div><p class="lg">Whole pounds: proceeds and gains rounded down, costs and losses rounded up. Don\'t take off the £3,000 yourself: HMRC\'s calculation does it.'+(r.o.gains||r.o.losses?' Your other gains and losses go in their own sections of the form (property, crypto or other assets), not here.':'')+(r.electUsed?' ESH tells HMRC you made an employee share scheme election.':'')+' Online, these are the "listed shares and securities" questions; box numbers follow the paper form.</p>';
+  // RTT
+  h+='<div class="cols"><div><h3>On the real-time CGT service</h3><table><tbody><tr><td>Tax year</td><td class="n">'+Y.long+'</td></tr><tr><td>Asset type</td><td class="n">Shares</td></tr><tr><td>Disposal date'+(r.ys.length>1?'s':'')+'</td><td class="n">'+([...new Set(r.ys.map(s=>s.date))].map(fd).join(', ')||'none')+'</td></tr><tr><td>Proceeds</td><td class="n">£'+fmt0(Math.floor(r.sh.proceeds))+'</td></tr><tr><td>Costs</td><td class="n">£'+fmt0(Math.ceil(r.sh.costs))+'</td></tr><tr><td>Gain</td><td class="n">£'+fmt0(Math.floor(r.sh.gains-r.sh.losses))+'</td></tr></tbody></table><p class="lg">Attach a PDF of the computation (use Print or save as PDF). If you already file Self Assessment, put the gains on your return too.</p></div>';
+  h+='<div><h3>Box 54 and your computation</h3><pre id="b54">'+esc(box54(r))+'</pre><button type="button" class="sm noprint" id="copy54">Copy box 54 text</button></div></div>';
+  // extras
+  const ex=[];
+  r.isaChecks.forEach(c=>ex.push('<li>'+(c.ok?'<strong>ISA:</strong> ':'<strong class="err">ISA problem:</strong> ')+esc(c.tag)+': '+c.isa+' shares worth '+M(c.value)+' went in '+(c.days!=null?c.days+' days after exercise':'')+'; '+M(c.room)+' of the £20,000 allowance was free. '+(c.ok?'These are tax free and stay off the return.':esc(c.msgs.join(' ')))+'</li>'));
+  r.yg.forEach(g=>ex.push('<li><strong>Spouse transfer:</strong> '+sh(g.shares)+' shares on '+fd(g.date)+' at no gain and no loss. Tell your spouse or civil partner their cost is <strong>'+M(g.cost)+'</strong> ('+M(g.shares?g.cost/g.shares:0)+' a share). It doesn\'t go on your return.</li>'));
+  if(r.itTotal)ex.push('<li><strong>Income tax:</strong> '+M(r.itTotal)+' was taxed as pay on exercises this year. It\'s already in your P60 pay, so don\'t add it to the employment page again. It is included in the costs above.</li>');
+  ex.push('<li><strong>Shares still held outside an ISA</strong> at 5 April '+Y.end.slice(0,4)+': '+sh(r.snap.shares)+(r.snap.shares?' with a pooled cost of '+M(r.snap.cost)+' ('+M(r.snap.cost/r.snap.shares)+' a share). Use this as "shares you already held" next year.':'.')+'</li>');
+  h+='<h3>Other things to know</h3><ul class="w">'+ex.join('')+'</ul>';
+  if(r.W.length)h+='<h3>Check these</h3><ul class="w">'+r.W.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+  h+='<h3>How and when to report</h3>'+deadlines(r);
+  h+='<p class="lg" style="margin-top:20px">Generated '+fd(todayYmd())+' with an unofficial calculator. Not tax advice: check against HMRC helpsheets HS284 and HS287.</p>';
+  $('retBody').innerHTML=h;
+  $('copySum').onclick=()=>copy(summaryText(r));
+  $('copy54').onclick=()=>copy(box54(r));
+  $('dlSum').onclick=()=>download(r);$('printSum').onclick=()=>window.print();
+}
+function copy(t){const m=$('copyMsg');navigator.clipboard.writeText(t).then(()=>{m.textContent='Copied.'},()=>{m.textContent='Copy was blocked by your browser.'})}
+let R=null;
+async function download(r){const m=$('copyMsg');
+  const body=$('retBody').cloneNode(true);body.querySelectorAll('.noprint,button').forEach(n=>n.remove());
+  const css='body{font:15px/1.5 Inter,Arial,sans-serif;color:#121212;max-width:900px;margin:24px auto;padding:0 16px}h2,h3{font-family:Georgia,serif}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ccc;padding:6px 8px 6px 0;text-align:left;vertical-align:top}.n{text-align:right;white-space:nowrap}.tot td{font-weight:700;border-top:2px solid #000}.verdict{display:flex;gap:24px;flex-wrap:wrap;border-top:1px solid #ccc;border-bottom:1px solid #ccc;padding:10px 0}.verdict span{display:block;color:#555}.verdict strong{font-size:24px}pre{white-space:pre-wrap;background:#f4f4f4;padding:10px}.lg{color:#555;font-size:13px}.err{color:#c00}.bar{display:flex;height:16px}.bar i{display:block}.box td:first-child{font-weight:700}';
+  const doc='<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>CGT summary '+r.Y.label+'</title><style>'+css+'</style></head><body>'+body.innerHTML+'</body></html>';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([doc],{type:'text/html'}));a.download='cgt-summary-'+r.Y.label.replace('/','-')+'.html';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);m.textContent='Downloaded. Open it to print or keep a copy.'}
+function onInput(ev){const t=ev.target;
+  if(t.dataset.e){const e=S.events.find(x=>x.id==t.dataset.e);if(!e)return;e[t.dataset.k]=t.type==='checkbox'?t.checked:t.value;
+    if(t.dataset.re||(e.type==='exercise'&&(t.dataset.k==='grant'||t.dataset.k==='date')&&ev.type==='change'))redrawCard(e,t.id);}
+  else if(t.id==='est')S.est=t.checked;
+  else if(TOP[t.id]){const p=TOP[t.id];if(p.length===1)S[p[0]]=t.value;else S[p[0]][p[1]]=t.value}
+  panel();}
+function redrawCard(e,focusId){const el=$('ev'+e.id);if(!el)return;el.outerHTML=card(e);const f=$(focusId);if(f)f.focus()}
+{
+  const f=$('form');
+  f.addEventListener('input',onInput);f.addEventListener('change',onInput);f.addEventListener('submit',e=>e.preventDefault());
+  f.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+    if(b.dataset.add){const t=b.dataset.add,last=S.events[S.events.length-1];const e={id:++uid,type:t,desc:'',date:'',shares:''};if(t==='exercise')Object.assign(e,{scheme:'saye',grant:'',price:'',fees:''});if(t==='sale')Object.assign(e,{price:'',fees:''});S.events.push(e);drawEvents();panel();const d=$('e'+e.id+'_desc');if(d)d.focus()}
+    else if(b.dataset.del){S.events=S.events.filter(x=>x.id!=b.dataset.del);drawEvents();panel()}
+    else if(b.dataset.dup){const i=S.events.findIndex(x=>x.id==b.dataset.dup);const c={...S.events[i],id:++uid};S.events.splice(i+1,0,c);drawEvents();panel()}
+    else if(b.id==='blank'){S=BLANK();fillTop();drawEvents();panel();$('retBody').innerHTML='<h2>Your capital gains return</h2><p>Fill in your details above, then press Generate return.</p>';lastGen=''}
+    else if(b.id==='example'){S=EXAMPLE();fillTop();drawEvents();renderReturn()}
+  });
+  $('gen').addEventListener('click',()=>{renderReturn();const r=$('ret');r.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});r.focus({preventScroll:true})});
+  fillTop();drawEvents();renderReturn();
+}
+}
+</script></body></html>
